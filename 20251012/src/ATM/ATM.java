@@ -50,14 +50,14 @@ public class ATM {
         acc.setUserName(userName);
 
         while(true){
-            System.out.println("请输入性别：");
+            System.out.println("请输入性别(1为男/2为女）：");
             char sex = sc.next().charAt(0);
-            if (sex == '男' || sex == '女'){
+            if (sex == '1' || sex == '2'){
                 acc.setSex(sex);
                 break;
             }
             else{
-                System.out.println("您输入的性别有误，只能是男或女，请重新输入");
+                System.out.println("您输入的性别有误，请重新输入");
             }
         }
 
@@ -67,7 +67,7 @@ public class ATM {
             System.out.println("请确认密码：");
             String password2 = sc.next();
             if(password1.equals(password2)) {
-                acc.getPassword(password1);
+                acc.setPassword(password1);
                 break;
             }else{
                 System.out.println("两次输入的密码不一致，请重试");
@@ -127,7 +127,7 @@ public class ATM {
                         loginAcc = acc;
                         System.out.println("恭喜您" + acc.getUserName() + "登录成功，您的卡号是：" + acc.getCardID());
                         showUserCommand();
-                        break;
+                        return;
                     }else{
                         System.out.println("您输入的密码不正确，请重试");
                     }
@@ -161,29 +161,39 @@ public class ATM {
             System.out.println("5.密码修改");
             System.out.println("6.退出登录");
             System.out.println("7.注销当前账户");
+            System.out.println("请选择：");
             int command = sc.nextInt();
             switch(command) {
                 case 1:
-                    showLoginAccount();
                     // 查询账户
+                    showLoginAccount();
                     break;
                 case 2:
                     // 存款
+                    depositMoney();
                     break;
                 case 3:
                     // 取款
+                    drawMoney();
                     break;
                 case 4:
                     // 转账
+                    transferMoney();
                     break;
                 case 5:
                     // 修改密码
-                    break;
+                    updatePassword();
+                    return;
                 case 6:
                     // 退出登录
-                    break;
+                    System.out.println("用户"+loginAcc.getUserName() + "正在退出登录……");
+                    return; // 跳出并结束当前方法
                 case 7:
                     // 注销当前账户
+                    if(deleteAccount()){
+                        // 销户成功，返回欢迎页面
+                        return;
+                    }
                     break;
                 default:
                     System.out.println("不存在该操作。");
@@ -192,7 +202,7 @@ public class ATM {
         }
     }
 
-    /** 展示当前账户信息*/
+    /** 展示当前账户信息 */
     private void showLoginAccount(){
         System.out.println("*****用户信息*****");
         System.out.println("卡号：" + loginAcc.getCardID());
@@ -200,5 +210,138 @@ public class ATM {
         System.out.println("性别：" + loginAcc.getSex());
         System.out.println("余额：" + loginAcc.getMoney());
         System.out.println("取现额度：" + loginAcc.getLimit());
+    }
+
+    /** 用户存款功能 */
+    private void depositMoney(){
+        while(true){
+            System.out.println("*****存钱操作*****");
+            System.out.println("请输入您要存入的金额：");
+            double money = sc.nextDouble();
+            if(money<=0) {
+                System.out.println("无法存入，请重新输入");
+            }else{
+                loginAcc.setMoney(loginAcc.getMoney()+money);
+                System.out.println("恭喜您" + loginAcc.getUserName() + "存钱成功，当前余额为" + loginAcc.getMoney());
+                break;
+            }
+        }
+
+    }
+
+    /** 用户取款功能 */
+    private void drawMoney(){
+        if(loginAcc.getMoney() < 100) {
+            System.out.println("当前账户余额不足100元，不允许取钱");
+        }
+        while(true){
+            System.out.println("*****取钱操作*****");
+            System.out.println("请输入您要取出的金额：");
+            double money = sc.nextDouble();
+            if(money <= 0){
+                System.out.println("无法取出，请重试");
+            }else if(money > loginAcc.getLimit()){
+                System.out.println("取款金额大于用户设置的限额：" + loginAcc.getLimit() + "，请重试");
+            }else if(loginAcc.getMoney()<money){
+                System.out.println("余额不足，您账户中的余额为" + loginAcc.getMoney());
+            }else{
+                loginAcc.setMoney(loginAcc.getMoney() - money);
+                System.out.println("成功取款" + money + "元，当前余额为：" + loginAcc.getMoney());
+                break;
+            }
+        }
+    }
+
+    /** 用户转账功能 */
+    private void transferMoney(){
+        System.out.println("*****转账操作*****");
+        if(accounts.size() < 2){
+            System.out.println("当前系统中账户数量不足两个，快去开户吧~~");
+            return;
+        }else if(loginAcc.getMoney() == 0){
+            System.out.println("无法转账，当前账户中有" + loginAcc.getMoney() + "元");
+            return;
+        }
+        while(true){
+            System.out.println("请您输入对方的卡号：");
+            Account acc = getAccountByCardID(sc.next());
+            if(acc == null){
+                System.out.println("你输入的对方的卡号不存在，请重试");
+            }else{
+                // 对方账户存在
+                if(loginAcc.getCardID().equals(acc.getCardID())){
+                    System.out.println("无法自己给自己转账，请重试");
+                    return;
+                }
+                String name = '*' + acc.getUserName().substring(1);
+                System.out.println("请您输入【" + name + "】的姓氏：");
+                if(acc.getUserName().startsWith(sc.next())){
+                    while(true){
+                        System.out.println("请输入您要转账的金额：");
+                        double money = sc.nextDouble();
+                        if(money > loginAcc.getMoney()){
+                            System.out.println("您的余额不足，当前余额为" + loginAcc.getMoney());
+                        }else if(money <= 0){
+                            System.out.println("无法转账，请重试");
+                        }else{
+                            loginAcc.setMoney(loginAcc.getMoney() - money);
+                            acc.setMoney(acc.getMoney() + money);
+                            System.out.println("转账成功，剩余余额为" + loginAcc.getMoney());
+                            return;
+                        }
+                    }
+                }else{
+                    System.out.println("您输入的姓氏不正确，请重试");
+                }
+            }
+        }
+    }
+
+    /** 用户注销账户 */
+    private boolean deleteAccount(){
+        System.out.println("是否确认销户？Y/N");
+        String command = sc.next();
+        switch(command){
+            case "Y":
+            case "y":
+                // 判断用户的账户余额是否为0
+                if(loginAcc.getMoney() == 0){
+                    accounts.remove(loginAcc);
+                    System.out.println("您的账户已成功注销");
+                    return true;
+                }else{
+                    System.out.println("您的账户余额不为0，不允许销户");
+                    return false;
+                }
+            default:
+                System.out.println("好的，您的账户保留。");
+                return false;
+        }
+    }
+
+    /** 用户密码修改 */
+    private void updatePassword(){
+        while(true){
+            System.out.println("请输入当前密码：");
+            String password = sc.next();
+            if(loginAcc.getPassword().equals(password)){
+                while(true){
+                    System.out.println("请输入新密码：");
+                    String newPassword = sc.next();
+                    System.out.println("请确认新密码：");
+                    String okNewPassword = sc.next();
+                    if(newPassword.equals(okNewPassword)){
+                        loginAcc.setPassword(okNewPassword);
+                        System.out.println("密码修改成功");
+                        return;
+                    }else{
+                        System.out.println("两次输入的密码不一致");
+                    }
+                }
+            }else{
+                System.out.println("密码错误，请重试。");
+            }
+
+        }
     }
 }

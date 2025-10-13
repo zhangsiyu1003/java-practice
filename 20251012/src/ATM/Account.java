@@ -26,20 +26,20 @@ public class Account {
         return this.sex;
     }
     public void setSex(char sex){
-        this.sex = sex;
+        this.sex = sex=='1'?'男':'女';
     }
 
     public String getPassword(){
         return this.password;
     }
-    public void getPassword(String password){
+    public void setPassword(String password){
         this.password = password;
     }
 
     public double getMoney(){
         return this.money;
     }
-    public void setMonet(double money){
+    public void setMoney(double money){
         this.money = money;
     }
 
