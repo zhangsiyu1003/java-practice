@@ -1,2 +1,3 @@
-2025/09/24-14:49:06.389 c58 Creating DB D:\code\java-practice\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Sync Data\LevelDB since it was missing.
-2025/09/24-14:49:06.402 c58 Reusing MANIFEST D:\code\java-practice\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Sync Data\LevelDB/MANIFEST-000001
+2025/11/15-15:51:55.229 51c Reusing MANIFEST D:\code\java-practice\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Sync Data\LevelDB/MANIFEST-000001
+2025/11/15-15:51:55.231 51c Recovering log #3
+2025/11/15-15:51:55.233 51c Reusing old log D:\code\java-practice\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Sync Data\LevelDB/000003.log 

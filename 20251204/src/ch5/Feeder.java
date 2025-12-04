@@ -1,0 +1,66 @@
+package ch5;
+
+interface Animal {
+	void eat();
+}
+
+class Cat implements Animal{
+	@Override
+	public void eat(){
+		System.out.println("Ã¨³ÔÓã");
+	}
+}
+
+class Dog implements Animal{
+	@Override
+	public void eat(){
+		System.out.println("¹·³Ô¹ÇÍ·");
+	}
+
+}
+
+abstract class Food {
+	String FoodName;
+	
+	public String getFoodName(){
+		return this.FoodName;
+	}
+	
+	public void setFoodName(String FoodName){
+		this.FoodName = FoodName;
+	}
+}
+
+class Fish extends Food{
+	public Fish(){
+		setFoodName("fish");
+	}
+	
+	public void feed(){
+		System.out.println("ËÇÑøÔ±Î¹¸øÃ¨£º" + this.FoodName);
+	}
+}
+
+class Bone extends Food{
+	public Bone(){
+		setFoodName("bone");
+	}
+	
+	public void feed(){
+		System.out.println("ËÇÑøÔ±Î¹¸ø¹·£º" + this.FoodName);
+	}
+}
+
+public class Feeder {
+	public static void main(String[] args){
+		Cat c = new Cat();
+		Dog d = new Dog();
+		Fish f = new Fish();
+		Bone b = new Bone();
+		
+		c.eat();
+		f.feed();
+		d.eat();
+		b.feed();
+	}
+}
