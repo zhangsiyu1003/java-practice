@@ -1,6 +1,5 @@
 package code2;
 
-import java.security.cert.Extension;
 import java.util.Scanner;
 
 public class Calculator {
